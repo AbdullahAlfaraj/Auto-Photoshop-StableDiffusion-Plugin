@@ -452,6 +452,10 @@ async function uploadImagePost(
 
         const myHeaders = new Headers()
         myHeaders.append('x-access-token', settings_tab.store.data.muses_token)
+        if (settings_tab.store.data.inner) {
+            myHeaders.append('email', settings_tab.store.data.email)
+            myHeaders.append('token', settings_tab.store.data.inner_token)
+        }
         formData.append('image', buffer, file_name)
         formData.append('type', type)
         formData.append('subfolder', subfolder)

@@ -1866,7 +1866,7 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                         style={{ marginLeft: '3px' }}
                         onClick={async () => {
                             try {
-                                if (settings_tab.store.data.comfy_url.startsWith('https://muses')) {
+                                if (!settings_tab.store.data.inner) {
                                     await util.fetchData();
                                     store.data.object_info = await comfyapi.comfy_api.init(true)
                                     return

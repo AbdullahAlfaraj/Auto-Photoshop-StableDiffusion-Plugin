@@ -88,7 +88,13 @@ interface AStoreData {
     username: string
     password: string
     muses_token: string
+    email: string
+    inner_token: string
+    inner: boolean
 }
+//打包时修改
+const inner = true;
+const muses_url = inner ? 'https://muses.magictavern.com/api/v1/inner/comfy' : 'https://muses.magictavern.com/api/v1/comfy';
 export const store = new AStore<AStoreData>({
     scale_interpolation_method: interpolationMethods.bilinear,
     should_log_to_file:
@@ -108,10 +114,13 @@ export const store = new AStore<AStoreData>({
     selected_backend: (storage.localStorage.getItem('selected_backend') ||
         'ComfyUI') as 'Automatic1111' | 'ComfyUI',
     comfy_url:
-        storage.localStorage.getItem('comfy_url_new') || 'https://muses.magictavern.com/api/v1/comfy',
+        inner ? (storage.localStorage.getItem('comfy_url_new') || muses_url) : muses_url,
     username: storage.localStorage.getItem('username') || '',
     password: storage.localStorage.getItem('password') || '',
-    muses_token: storage.localStorage.getItem('muses_token')
+    muses_token: storage.localStorage.getItem('muses_token'),
+    email: storage.localStorage.getItem('email') || '',
+    inner_token: inner ? "v5PTkf6ByhP0qNrb6cZL" : '',
+    inner: inner,
 })
 
 function onShouldLogToFileChange(event: any) {
@@ -201,16 +210,16 @@ export class Settings extends React.Component<{}> {
                 <sp-label>ComfyUI Url:</sp-label>
                 <SpTextfield
                     type="text"
-                    placeholder="https://muses.magictavern.com/api/v1/comfy"
+                    placeholder={muses_url}
                     // value={config.default}
                     value={store.data.comfy_url}
-                    disabled={true} //外包专供
+                    disabled={inner ? void 0 : true} //外包专供
                     onChange={(event: any) => {
                         // store.data.search_query = event.target.value
 
                         let url = event.target.value.trim() // remove leading and trailing white spaces
                         url = url.replace(/[/\\]$/, '')
-                        store.data.comfy_url = url || "https://muses.magictavern.com/api/v1/comfy"
+                        store.data.comfy_url = url || muses_url
                         comfyapi.comfy_api.setUrl(store.data.comfy_url)
                         storage.localStorage.setItem(
                             'comfy_url_new',
@@ -218,6 +227,9 @@ export class Settings extends React.Component<{}> {
                         )
                     }}
                 ></SpTextfield>
+
+                {!inner ?
+
                 <div>
                     <sp-label>外部认证:</sp-label>
                     <br />
@@ -294,6 +306,23 @@ export class Settings extends React.Component<{}> {
                         <div style={{ color: 'red', marginTop: '5px' }}>认证失败</div>
                     )}
                 </div>
+                :
+                <div>
+                    <sp-label>内部认证:</sp-label>
+                    <br />
+                    <sp-label>邮箱:</sp-label>
+                    <SpTextfield
+                        type="text"
+                        placeholder="请输入邮箱"
+                        value={store.data.email}
+                        onChange={(event: any) => {
+                            store.data.muses_token = '';
+                            storage.localStorage.setItem('muses_token', '');
+                            store.data.email = event.target.value.trim();
+                        }}
+                    ></SpTextfield>
+                </div>
+                }
             </div>
         )
     }
