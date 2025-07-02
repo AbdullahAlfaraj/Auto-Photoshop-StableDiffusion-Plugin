@@ -47,13 +47,14 @@ export class VAEComponent extends React.Component<{
                     onChange={(id: any, value: any) => {
                         // script_store.setSelectedScript(value.item)
                         console.log('onChange value: ', value)
-                        this.changeVAEModel(value.item)
+                        store.data.current_vae = value.item
+                        // this.changeVAEModel(value.item)
                     }}
                 ></SpMenu>
                 <button
                     className="btnSquare refreshButton"
                     title="Refresh VAE Models List"
-                    onClick={this.handleRefresh}
+                    onClick={() => {}}
                 ></button>
             </div>
         )
@@ -90,7 +91,7 @@ export async function populateVAE() {
 vaeRoot.render(
     //<React.StrictMode>
     <ErrorBoundary>
-        <VAEComponent></VAEComponent>
+        {/* <VAEComponent></VAEComponent> */}
     </ErrorBoundary>
     //</React.StrictMode>
 )

@@ -1,4 +1,5 @@
 import { storage } from 'uxp'
+import settings_tab from '../../settings/settings'
 
 declare let g_sd_url: string
 export async function requestGet(url: string) {
@@ -6,7 +7,15 @@ export async function requestGet(url: string) {
 
     const full_url = url
     try {
-        let request = await fetch(full_url)
+        const headers = new Headers()
+        headers.append('x-access-token', settings_tab.store.data.muses_token)
+        if (settings_tab.store.data.inner) {
+            headers.append('email', settings_tab.store.data.email)
+            headers.append('token', settings_tab.store.data.inner_token)
+        }
+        let request = await fetch(full_url, {
+            headers: headers,
+        })
         if (request.status === 404) {
             return null
         }
@@ -46,6 +55,9 @@ export async function requestPost(url: string, payload: any) {
             headers: {
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
+                'x-access-token': settings_tab.store.data.muses_token,
+                'token': settings_tab.store.data.inner_token,
+                'email': settings_tab.store.data.email,
             },
             body: JSON.stringify(payload),
         })
@@ -66,7 +78,11 @@ export async function requestFormDataPost(url: string, payload: any) {
     try {
         var myHeaders = new Headers()
         myHeaders.append('Cookie', 'PHPSESSID=n70fa2vmvm6tfmktf4jmstmd1i')
-
+        myHeaders.append('x-access-token', settings_tab.store.data.muses_token)
+        if (settings_tab.store.data.inner) {
+            myHeaders.append('email', settings_tab.store.data.email)
+            myHeaders.append('token', settings_tab.store.data.inner_token)
+        }
         var formdata = new FormData()
 
         for (const [key, value] of Object.entries(payload)) {
@@ -116,6 +132,9 @@ export async function postArrayBuffer(url: string, data: Uint8Array) {
         body: data,
         headers: {
             'Content-Type': 'application/octet-stream', // or whatever type your data should be
+            'x-access-token': settings_tab.store.data.muses_token,
+            'token': settings_tab.store.data.inner_token,
+            'email': settings_tab.store.data.email,
         },
     })
 

@@ -8,6 +8,7 @@ import { AStore } from '../main/astore'
 import comfyapi from './comfyapi'
 import { base64UrlToBase64 } from '../util/ts/general'
 import { app } from 'photoshop'
+import settings_tab from '../settings/settings'
 export enum InputTypeEnum {
     NumberField = 'NumberField',
     TextField = 'TextField',
@@ -42,13 +43,13 @@ export interface ComfyUINode {
 // Assuming the json files are in a directory named 'native_workflows'
 const dir = 'plugin:/typescripts/comfyui/native_workflows' // specify the directory containing the .json files
 let workflows2: Record<string, any> = {}
-readdirSync(dir).forEach((file) => {
-    if (file.endsWith('.json')) {
-        const fileContent = readFileSync(`${dir}/${file}`, 'utf8')
-        const fileNameWithoutExtension = file.slice(0, -5)
-        workflows2[fileNameWithoutExtension] = JSON.parse(fileContent)
-    }
-})
+// readdirSync(dir).forEach((file) => {
+//     if (file.endsWith('.json')) {
+//         const fileContent = readFileSync(`${dir}/${file}`, 'utf8')
+//         const fileNameWithoutExtension = file.slice(0, -5)
+//         workflows2[fileNameWithoutExtension] = JSON.parse(fileContent)
+//     }
+// })
 
 export const store = new AStore({
     comfyui_valid_nodes: {} as any, // comfyui nodes like structure that contain all info necessary to create plugin ui elements
@@ -94,8 +95,44 @@ export const store = new AStore({
     lastCall: 0 as number,
     // sync_from_canvas: {} as Record<string, boolean>,
     loadImage_loading_method: {} as Record<string, ImageLoadingMethod>,
+    muses_token: storage.localStorage.getItem('muses_token') as string | null
 })
 
+export async function fetchData() {
+    try {
+        if (settings_tab.store.data.muses_token) {
+            const res = await fetch('https://muses.magictavern.com/api/v1/comfy/getWorkflow',{
+                headers: {
+                    'x-access-token': settings_tab.store.data.muses_token
+                }
+            });
+            const resj = await res.json();
+            console.log('Fetched data:', resj);
+            if (resj.code) {
+                return
+            }
+            for (const item of resj.data) {
+                try {
+                    const response = await fetch(item.url);
+                    const workflowData = await response.json();
+                    store.updateProperty('workflows2', { 
+                        ...store.data.workflows2, 
+                        [item.name]: workflowData 
+                    });
+                    console.log(`成功加载工作流: ${item.name}`);
+                } catch (error) {
+                    console.error(`加载工作流 ${item.name} 时出错:`, error);
+                }
+            }
+        }
+
+    } catch (error) {
+        console.error('Error fetching data:', error);
+    }
+}
+
+// 执行 fetchData 函数
+fetchData();
 interface ImageLoadingMethod {
     method: 'Manual' | 'Sync From Whole Canvas' | 'Sync From a Layer'
     data?: { layer_id?: number }
@@ -250,6 +287,11 @@ export async function postPromptAndGetBase64JsonResult(
         }
         const prompt_id = res.prompt_id
         const history = await getHistory(prompt_id)
+        if (history.code) {
+            throw new Error(
+                `账号无权限，请重新认证`
+            )
+        }
         const promptInfo = history[prompt_id]
         if (Object.keys(promptInfo.outputs).length === 0) {
             throw new Error(
@@ -408,12 +450,18 @@ async function uploadImagePost(
         const full_url = comfyapi.comfy_api.comfy_url + '/upload/image'
         var formData = new FormData()
 
+        const myHeaders = new Headers()
+        myHeaders.append('x-access-token', settings_tab.store.data.muses_token)
+        if (settings_tab.store.data.inner) {
+            myHeaders.append('email', settings_tab.store.data.email)
+            myHeaders.append('token', settings_tab.store.data.inner_token)
+        }
         formData.append('image', buffer, file_name)
         formData.append('type', type)
         formData.append('subfolder', subfolder)
         var requestOptions = {
             method: 'POST',
-            // header: myHeaders,
+            headers: myHeaders,
             body: formData,
         }
         //@ts-ignore
@@ -544,6 +592,7 @@ async function maskExpansion(
     return base64_mask
 }
 export default {
+    fetchData,
     uploadImage,
     uploadImagePost,
     getNodes,

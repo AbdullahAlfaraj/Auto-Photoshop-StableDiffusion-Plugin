@@ -752,35 +752,9 @@
                 >
                     <sp-label>Stable Diffusion</sp-label>
                 </div>
-                <div class="sp-tab" id="sp-viewer-tab">
-                    <sp-label>Viewer</sp-label>
-                </div>
-                <div class="sp-tab" id="sp-control_net-tab">
-                    <sp-label>ControlNet</sp-label>
-                </div>
-
-                <div
-                    class="sp-tab"
-                    id="sp-image_search-tab"
-                    style="display: none"
-                >
-                    <sp-label>Image Search</sp-label>
-                </div>
-
-                <div
-                    class="sp-tab"
-                    id="sp-prompts-library-tab"
-                    style="display: none"
-                >
-                    <sp-label>Prompts library</sp-label>
-                </div>
-                <div class="sp-tab" id="sp-horde-tab">
-                    <sp-label>Horde</sp-label>
-                </div>
-                <div class="sp-tab" id="sp-extras-tab">
-                    <sp-label>Extras</sp-label>
-                </div>
-
+                <!-- <div class="sp-tab" id="sp-submain-tab">
+                    <sp-label>Submain</sp-label>
+                </div> -->
                 <div class="sp-tab" id="sp-settings-tab">
                     <sp-label>Settings</sp-label>
                 </div>
@@ -799,6 +773,14 @@
                     >
                 </div>
                 <sp-label slot="label" id="lVersionNumber">v0.0.0</sp-label>
+            </div>
+
+            <div class="sp-tab-page" id="sp-submain-tab-page">
+                <div id="sdTabContainer"></div>
+                    <sp-divider class="line-divider" size="large"></sp-divider>
+                    <sp-divider class="line-divider" size="large"></sp-divider>
+
+                    <div class="reactViewerContainer"></div>
             </div>
 
             <div class="sp-tab-page" id="sp-viewer-tab-page">
@@ -1071,71 +1053,28 @@
             </div>
 
             <div class="sp-tab-page" id="sp-settings-tab-page">
-                <div>
-                    <sp-label>SD Url:</sp-label
-                    ><sp-textfield
-                        id="tiSdUrl"
-                        type="text"
-                        placeholder="http://127.0.0.1:7860"
-                        value=""
-                        style="width: 160px"
-                    ></sp-textfield
-                    ><button
-                        class="btnSquare"
-                        id="btnSdUrl"
-                        style="margin-left: 5px"
-                    >
-                        Submit
-                    </button>
-                    <button class="btnSquare" id="btnSaveSettingsTabs">
-                        Save
-                    </button>
-                </div>
                 <div id="settingsVAEContainer"></div>
                 <div id="reactSettingsContainer"></div>
-
-                <div>
-                    <sp-checkbox checked id="chUseOriginalPrompt"
-                        >Restore Original Prompt</sp-checkbox
-                    >
-                </div>
 
                 <sp-checkbox checked id="chUseSilentMode" style="display: none"
                     >Use Silent Mode</sp-checkbox
                 >
                 <sp-radio-group>
-                    <sp-label slot="label"
-                        >Your PC Speed(optimization):</sp-label
-                    >
                     <!-- <sp-label slot="label">Select a Mode:</sp-label> -->
-                    <sp-radio title="" class="rbPCSpeed" value="slow"
+                    <!-- <sp-radio title="" class="rbPCSpeed" value="slow"
                         >Slow PC</sp-radio
                     >
                     <sp-radio title="" class="rbPCSpeed" value="fast" checked
                         >Fast PC</sp-radio
-                    >
+                    > -->
 
                     <!-- <sp-tooltip id="tool_tip" open placement="top">use this when you want to fill empty areas of the canvas</sp-tooltip> -->
                 </sp-radio-group>
                 <!-- <a href="https://colab.research.google.com/drive/1nbcx_WOneRmYv9idBO33pN5CbxXrqZHu?usp=sharing" target="_blank">Don't have GPU, use Colab</a> -->
-                <sp-link
-                    href="https://colab.research.google.com/drive/1nbcx_WOneRmYv9idBO33pN5CbxXrqZHu?usp=sharing"
-                    >Use Colab</sp-link
-                >
 
                 <div>
-                    <sp-textfield
-                        title="copy paste the address to access the folder where the images are stored"
-                        id="tiDocPath"
-                        type="text"
-                        placeholder=""
-                        value=""
-                    >
-                        <sp-label slot="label"
-                            >Folder Path (read only):</sp-label
-                        >
-                    </sp-textfield>
-                    <button class="btnSquare" id="btnGetDocPath">
+                    
+                    <button class="btnSquare" id="btnGetDocPath" style="display: none;">
                         Get Path
                     </button>
                 </div>
@@ -1145,7 +1084,7 @@
                 class="sp-tab-page visible"
                 id="sp-stable-diffusion-ui-tab-page"
             >
-                <div id="sdTabContainer"></div>
+                <!-- <div id="sdTabContainer"></div> -->
 
                 <!-- stable diffusion tab page -->
 
@@ -1154,28 +1093,10 @@
                     <sp-divider class="line-divider" size="large"></sp-divider>
                     <div
                         id="alwaysOnScriptsContainer"
-                        style="margin-bottom: 10px"
                     ></div>
                     <sp-divider class="line-divider" size="large"></sp-divider>
                     <sp-divider class="line-divider" size="large"></sp-divider>
-                    <div style="margin-bottom: 3px"></div>
                     <div id="scriptsContainer"></div>
-
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-
-                    <div class="reactViewerContainer"></div>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <div class="previewContainer"></div>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <div class="samContainer"></div>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <div class="oneButtonPromptContainer"></div>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
-                    <sp-divider class="line-divider" size="large"></sp-divider>
                     <div id="PresetTabContainer"></div>
                     <sp-divider class="line-divider" size="large"></sp-divider>
                     <sp-divider class="line-divider" size="large"></sp-divider>

@@ -5,6 +5,7 @@ import { observer } from 'mobx-react'
 import { runInAction } from 'mobx'
 import {
     MoveToCanvasSvg,
+    SearchableMenu,
     SliderType,
     SpMenu,
     SpSlider,
@@ -42,6 +43,7 @@ import { getSelectionInfoExe } from '../../psapi'
 import { moveImageToLayer } from '../util/ts/io'
 import { reuseOrUploadComfyImage } from './main_ui'
 import { SetLayerColor } from '../util/ts/layer'
+import settings_tab from '../settings/settings'
 
 interface Error {
     type: string
@@ -101,11 +103,25 @@ export async function workflowEntries() {
     try {
         const workflow_folder = await storage.localFileSystem.getFolder()
 
-        let entries = await workflow_folder.getEntries()
-        const workflow_entries = entries.filter(
-            // (e: any) => e.isFile && e.name.toLowerCase().includes('.png') // must be a file and has the of the type .png
-            (e: any) => e.isFile && e.name.toLowerCase().includes('.json') // must be a file and has the of the type .json
-        )
+        // let entries = await workflow_folder.getEntries()
+        async function getFilesInFolder(workflow_entries: any[], folder: any) {
+            const entries = await folder.getEntries();
+            for (let entry of entries) {
+                if (entry.isFolder) {
+                    console.log(`Folder: ${entry}`);
+                    await getFilesInFolder(workflow_entries, entry);  // Recursively get files in subfolders
+                } else if (entry.isFile && entry.name.toLowerCase().includes('.json')){
+                    workflow_entries.push(entry);
+                }
+            }
+        }
+        // const workflow_entries = entries.filter(
+        //     // (e: any) => e.isFile && e.name.toLowerCase().includes('.png') // must be a file and has the of the type .png
+        //     (e: any) => e.isFile && e.name.toLowerCase().includes('.json') // must be a file and has the of the type .json
+        // )
+
+        const workflow_entries: any[] = []
+        await getFilesInFolder(workflow_entries, workflow_folder)
 
         console.log('workflow_entries: ', workflow_entries)
 
@@ -1039,27 +1055,14 @@ function renderInput(
                     style={{
                         width: '26px',
                     }}
-                    className="btnSquare"
+                    className="btnSquare refreshButton"
                     onClick={() => {
-                        inputs[name] = (
-                            BigInt(inputs[name]) - BigInt(1)
+                        inputs[name] = util.getRandomBigIntApprox(
+                            0n,
+                            18446744073709552000n
                         ).toString()
                     }}
                 >
-                    {'<'}
-                </button>
-                <button
-                    style={{
-                        width: '26px',
-                    }}
-                    className="btnSquare"
-                    onClick={() => {
-                        inputs[name] = (
-                            BigInt(inputs[name]) + BigInt(1)
-                        ).toString()
-                    }}
-                >
-                    {'>'}
                 </button>
                 <sp-checkbox
                     title="randomize seed before generation"
@@ -1067,7 +1070,7 @@ function renderInput(
                     onClick={(evt: any) => {
                         store.data.is_random_seed[node_id] = evt.target.checked
                     }}
-                    style={{ display: 'inline-flex' }}
+                    style={{ display: 'inline-flex',marginLeft: '5px' }}
                 >
                     random
                 </sp-checkbox>
@@ -1110,6 +1113,7 @@ function renderInput(
                         inputs[name] = new_value
 
                         console.log(`${name}: ${e.target.value}`)
+                        console.log(toJS(inputs))
                     }}
                 ></SpTextfield>
             </>
@@ -1144,7 +1148,7 @@ function renderInput(
                 <sp-label class="title" style={{ display: 'inline-block' }}>
                     {name}
                 </sp-label>
-                <SpMenu
+                {/* <SpMenu
                     disabled={store.data.can_edit_nodes ? true : void 0}
                     size="m"
                     title={inputs[name]}
@@ -1159,7 +1163,22 @@ function renderInput(
                         console.log('onChange value.item: ', item)
                         inputs[name] = item
                     }}
-                ></SpMenu>
+                ></SpMenu> */}
+                <SearchableMenu
+                    allItems={config}
+                    placeholder={`Select a ${name}`}
+                    selected_item={inputs[name]}
+                    onSelectItemFailure={() => {
+                        const default_value =
+                        config[0] || ''
+                        inputs[name] = default_value
+                        return default_value
+                    }}
+                    onChange={(item: any) => {
+                        inputs[name] = item
+                    }}
+                >
+                </SearchableMenu>
             </>
         )
     } else if (type === util.ComfyInputType.TextArea) {
@@ -1306,6 +1325,11 @@ function loadWorkflow2(workflow: any) {
         //2)  get the original order
         store.data.nodes_order = Object.keys(toJS(store.data.current_prompt2))
 
+        if (!store.data.object_info) {
+            throw new Error(
+                `如已认证成功请刷新当前工作流`
+            )
+        }
         //3) get labels for each nodes
         store.data.nodes_label = Object.fromEntries(
             Object.entries(toJS(store.data.current_prompt2)).map(
@@ -1338,7 +1362,7 @@ function loadWorkflow2(workflow: any) {
             ) {
                 // store.data.sync_from_canvas[node_id] = true
                 store.data.loadImage_loading_method[node_id] = {
-                    method: 'Manual',
+                    method: 'Sync From Whole Canvas',
                 }
             }
         }
@@ -1519,6 +1543,38 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                                 // Start the progress update
 
                                 util.runRandomSeedScript()
+                                console.log(toJS(store.data.current_prompt2))
+                                const now = Date.now()
+                                store.data.lastCall = now
+
+                                const image_data_url =
+                                    await getImageFromCanvas_new()
+
+                                const image_base64 =
+                                    base64UrlToBase64(
+                                        image_data_url!
+                                    )
+
+                                const image_name =
+                                    await reuseOrUploadComfyImage(
+                                        image_base64,
+                                        store.data
+                                            .base64_to_uploaded_images_names,
+                                        'input'
+                                    )
+                                if (image_name) {
+                                    for (const node_id of Object.keys(
+                                        // store.data.sync_from_canvas
+                                        store.data
+                                            .loadImage_loading_method
+                                    )) {
+                                        await onChangeLoadImage(
+                                            node_id,
+                                            image_name,
+                                            'input'
+                                        )
+                                    }
+                                }
                                 let { outputs, separated_outputs } =
                                     await util.postPromptAndGetBase64JsonResult(
                                         toJS(store.data.current_prompt2)
@@ -1539,7 +1595,7 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                     <button
                         className="btnSquare"
                         style={{
-                            display: store.data.can_generate ? void 0 : 'none',
+                            display: 'none',
                         }}
                         onClick={async () => {
                             store.data.infinite_loop = true
@@ -1776,8 +1832,13 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                             store.data.workflows2
                         ).indexOf(store.data.selected_workflow_name)}
                         onChange={async (id: any, value: any) => {
+                            store.data.current_prompt2 = {}
                             store.data.selected_workflow_name = value.item
-                            loadWorkflow2(store.data.workflows2[value.item])
+                            setTimeout(() => {
+                                loadWorkflow2(
+                                    store.data.workflows2[store.data.selected_workflow_name]
+                                )
+                            }, 200)
                         }}
                     ></SpMenu>{' '}
                     <button
@@ -1805,6 +1866,11 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                         style={{ marginLeft: '3px' }}
                         onClick={async () => {
                             try {
+                                if (!settings_tab.store.data.inner) {
+                                    await util.fetchData();
+                                    store.data.object_info = await comfyapi.comfy_api.init(true)
+                                    return
+                                }
                                 const entries = await workflowEntries()
 
                                 if (entries.length > 0) {
@@ -1843,6 +1909,17 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                                 .getNodes(store.data.current_prompt2)
                                 .sort(
                                     ([node_id1, node1], [node_id2, node2]) => {
+                                        if (node1?._meta?.title && (node1._meta.title).toLowerCase().includes('sort') && node2?._meta?.title && (node2._meta.title).toLowerCase().includes('sort')) {
+                                            let match1 = (node1._meta.title).match(/[S|s]ort(\d+)/)
+                                            let match2 = (node2._meta.title).match(/[S|s]ort(\d+)/)
+                                            if (match1 && match2) {
+                                                return Number(match1[1]) - Number(match2[1])
+                                            }
+                                        } else if (node1?._meta?.title && (node1._meta.title).toLowerCase().includes('sort')) {
+                                            return -1
+                                        } else if (node2?._meta?.title && (node2._meta.title).toLowerCase().includes('sort')) {
+                                            return 1
+                                        }
                                         return (
                                             store.data.nodes_order.indexOf(
                                                 node_id1
@@ -1860,6 +1937,11 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                                             store.data.object_info[
                                                 node.class_type
                                             ].output_node
+                                        if (!node._meta || (node._meta && !node._meta.title) || (node?._meta?.title && !(node._meta.title).toLowerCase().includes('sort'))) {
+                                            return (
+                                                ''
+                                            )
+                                        }
                                         return (
                                             <div
                                                 key={`node_${node_id}_${index}`}
@@ -2000,7 +2082,7 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                                                         }}
                                                     >
                                                         {
-                                                            store.data
+                                                            node?._meta?.title || store.data
                                                                 .nodes_label[
                                                                 node_id
                                                             ]
