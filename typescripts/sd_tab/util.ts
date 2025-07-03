@@ -659,7 +659,7 @@ export async function initPlugin() {
         //*)
         //*) initialize the samplers
         //*)
-        await settings_tab.loadSettings()
+        // await settings_tab.loadSettings()
         // await horde_native.HordeSettings.loadSettings()
         const bSamplersStatus = await initSamplers() //initialize the sampler
         await setInpaintMaskWeight(1.0) //set the inpaint conditional mask to 1 when the on plugin start

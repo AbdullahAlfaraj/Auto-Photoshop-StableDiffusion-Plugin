@@ -1259,28 +1259,9 @@ async function fixMaskEdges(base64) {
 
 async function getUniqueDocumentId() {
     try {
-        let uniqueDocumentId = await psapi.readUniqueDocumentIdExe()
-
-        console.log(
-            'getUniqueDocumentId():  uniqueDocumentId: ',
-            uniqueDocumentId
-        )
-
-        // Regular expression to check if string is a valid UUID
-        const regexExp =
-            /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/gi
-
-        // String with valid UUID separated by dash
-        // const str = 'a24a6ea4-ce75-4665-a070-57453082c256'
-
-        const isValidId = regexExp.test(uniqueDocumentId) // true
-        console.log('isValidId: ', isValidId)
-        if (isValidId == false) {
-            let uuid = self.crypto.randomUUID()
-            console.log(uuid) // for example "36b8f84d-df4e-4d49-b662-bcde71a8764f"
-            await psapi.saveUniqueDocumentIdExe(uuid)
-            uniqueDocumentId = uuid
-        }
+        let uuid = self.crypto.randomUUID()
+        console.log(uuid) // for example "36b8f84d-df4e-4d49-b662-bcde71a8764f"
+        uniqueDocumentId = uuid
         return uniqueDocumentId
     } catch (e) {
         console.warn('warning Document Id may not be valid', e)

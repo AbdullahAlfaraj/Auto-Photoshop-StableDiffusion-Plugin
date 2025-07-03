@@ -185,12 +185,12 @@ async function requestGetOptions() {
     let json = null
     const full_url = `${g_sd_url}/sdapi/v1/options`
     try {
-        let request = await fetch(full_url)
-        if (request.status === 404) {
-            return null
-        }
+        // let request = await fetch(full_url)
+        // if (request.status === 404) {
+        //     return null
+        // }
 
-        json = await request.json()
+        // json = await request.json()
         console.dir(json)
     } catch (e) {
         console.warn(`issues requesting from ${full_url}`, e)

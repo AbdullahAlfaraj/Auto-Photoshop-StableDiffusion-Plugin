@@ -44,6 +44,7 @@ import { moveImageToLayer } from '../util/ts/io'
 import { reuseOrUploadComfyImage } from './main_ui'
 import { SetLayerColor } from '../util/ts/layer'
 import settings_tab from '../settings/settings'
+import { store as session_store } from '../session/session_store'
 
 interface Error {
     type: string
@@ -564,7 +565,7 @@ function renderNode(node_id: string, node: any, is_output: boolean) {
         } catch (e) {
             console.error(e)
             return (
-                <div key={`${node_id}_${name}__${index}` ?? void 0}>
+                <div key={`${node_id}_${name}__${index}`}>
                     {/* {name},{type}, {JSON.stringify(config)} */}
                 </div>
             )
@@ -1279,15 +1280,6 @@ export function moveToBottom(index: number) {
     }
 }
 
-export function saveWorkflowData(
-    workflow_name: string,
-    { prompt, nodes_order, nodes_label }: WorkflowData
-) {
-    storage.localStorage.setItem(
-        workflow_name,
-        JSON.stringify({ prompt, nodes_order, nodes_label })
-    )
-}
 export function loadWorkflowData(workflow_name: string): WorkflowData {
     const workflow_data: WorkflowData = JSON.parse(
         storage.localStorage.getItem(workflow_name)
@@ -1301,14 +1293,14 @@ interface WorkflowData {
 }
 
 function resetWorkflowData(workflow_name: string) {
-    let workflow_data = JSON.parse(storage.localStorage[workflow_name])
-    const original_workflow = store.data.workflows2[workflow_name]
-    const prompt = toJS(original_workflow)
-    workflow_data['prompt'] = prompt
+    // let workflow_data = JSON.parse(storage.localStorage[workflow_name])
+    // const original_workflow = store.data.workflows2[workflow_name]
+    // const prompt = toJS(original_workflow)
+    // workflow_data['prompt'] = prompt
 
     store.data.current_prompt2 = {}
 
-    storage.localStorage.setItem(workflow_name, JSON.stringify(workflow_data))
+    // storage.localStorage.setItem(workflow_name, JSON.stringify(workflow_data))
 
     setTimeout(() => {
         loadWorkflow2(toJS(store.data.workflows2[workflow_name]))
@@ -1324,6 +1316,7 @@ function loadWorkflow2(workflow: any) {
         store.data.output_node_fixed_height = {}
         //2)  get the original order
         store.data.nodes_order = Object.keys(toJS(store.data.current_prompt2))
+        session_store.data.current_workflow_id = store.data.workflows2_id[store.data.selected_workflow_name]
 
         if (!store.data.object_info) {
             throw new Error(
@@ -1392,7 +1385,7 @@ function loadWorkflow2(workflow: any) {
         }
 
         const workflow_name = store.data.selected_workflow_name
-        if (workflow_name) {
+        if (false) { // 去掉暂存逻辑
             // check if the workflow has a name
 
             if (workflow_name in storage.localStorage) {
@@ -1421,7 +1414,7 @@ function loadWorkflow2(workflow: any) {
                     workflow_data.nodes_order = toJS(store.data.nodes_order)
                     workflow_data.nodes_label = toJS(store.data.nodes_label)
 
-                    saveWorkflowData(workflow_name, workflow_data)
+                    // saveWorkflowData(workflow_name, workflow_data)
                 }
             } else {
                 // if workflow data is missing from local storage then save it for next time.
@@ -1432,11 +1425,11 @@ function loadWorkflow2(workflow: any) {
                 const prompt = toJS(store.data.current_prompt2)
                 const nodes_order = toJS(store.data.nodes_order)
                 const nodes_label = toJS(store.data.nodes_label)
-                saveWorkflowData(workflow_name, {
-                    prompt,
-                    nodes_order,
-                    nodes_label,
-                })
+                // saveWorkflowData(workflow_name, {
+                //     prompt,
+                //     nodes_order,
+                //     nodes_label,
+                // })
             }
         }
     } catch (e) {
@@ -1498,9 +1491,9 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
     async componentDidMount(): Promise<void> {
         try {
             store.data.object_info = await comfyapi.comfy_api.init()
-            // getUploadedImages(
-            //     store.data.object_info.LoadImage.input.required['image'][0]
-            // )
+            if (settings_tab.store.data.muses_token || settings_tab.store.data.email) {
+                await util.fetchData();
+            }
             if (store.data.object_info?.VHS_LoadVideo) {
                 store.data.uploaded_video_list =
                     store.data.object_info.VHS_LoadVideo.input.required[
@@ -1532,6 +1525,7 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                         onClick={async () => {
                             // let interval
                             store.data.can_generate = false
+                            session_store.data.comfy_session_id = await io.getUniqueDocumentId()
                             let interval: NodeJS.Timeout = setInterval(
                                 function () {
                                     store.data.progress_value++
@@ -1790,7 +1784,7 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                     >
                         Reset Workflow
                     </button>
-                    <button
+                    {/* <button
                         className="btnSquare"
                         onClick={async () => {
                             store.data.last_moved = void 0
@@ -1803,17 +1797,17 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                             const nodes_order = toJS(store.data.nodes_order)
                             const nodes_label = toJS(store.data.nodes_label)
 
-                            saveWorkflowData(workflow_name, {
-                                prompt,
-                                nodes_order,
-                                nodes_label,
-                            })
+                            // saveWorkflowData(workflow_name, {
+                            //     prompt,
+                            //     nodes_order,
+                            //     nodes_label,
+                            // })
                         }}
                     >
                         {store.data.can_edit_nodes
                             ? 'Done Editing'
                             : 'Edit Nodes'}
-                    </button>
+                    </button> */}
                 </div>
                 <div>
                     <sp-progressbar
@@ -1866,33 +1860,31 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                         style={{ marginLeft: '3px' }}
                         onClick={async () => {
                             try {
-                                if (!settings_tab.store.data.inner) {
-                                    await util.fetchData();
-                                    store.data.object_info = await comfyapi.comfy_api.init(true)
-                                    return
-                                }
-                                const entries = await workflowEntries()
+                                await util.fetchData();
+                                store.data.object_info = await comfyapi.comfy_api.init(true)
+                                return
+                                // const entries = await workflowEntries()
 
-                                if (entries.length > 0) {
-                                    store.data.user_custom_workflow = {}
-                                    for (const entry of entries) {
-                                        const json = JSON.parse(
-                                            await entry.read({
-                                                format: storage.formats.utf8,
-                                            })
-                                        )
-                                        const workflow_name =
-                                            entry.name.split('.json')[0]
-                                        store.data.user_custom_workflow[
-                                            workflow_name
-                                        ] = json
-                                    }
+                                // if (entries.length > 0) {
+                                //     store.data.user_custom_workflow = {}
+                                //     for (const entry of entries) {
+                                //         const json = JSON.parse(
+                                //             await entry.read({
+                                //                 format: storage.formats.utf8,
+                                //             })
+                                //         )
+                                //         const workflow_name =
+                                //             entry.name.split('.json')[0]
+                                //         store.data.user_custom_workflow[
+                                //             workflow_name
+                                //         ] = json
+                                //     }
 
-                                    store.data.workflows2 = {
-                                        ...store.data.workflows2,
-                                        ...store.data.user_custom_workflow,
-                                    }
-                                }
+                                //     store.data.workflows2 = {
+                                //         ...store.data.workflows2,
+                                //         ...store.data.user_custom_workflow,
+                                //     }
+                                // }
                             } catch (e) {
                                 console.error(e)
                             }

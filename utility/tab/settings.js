@@ -54,13 +54,13 @@ async function saveSettings() {
 }
 async function loadSettings() {
     try {
-        const folder = await io.IOFolder.getSettingsFolder()
-        let settings_tab_settings = await io.IOJson.loadJsonFromFile(
-            folder,
-            'settings_tab.json'
-        )
-        setSdUrlHtml(settings_tab_settings['sd_url'])
-        await changeSdUrl(settings_tab_settings['sd_url'])
+        // const folder = await io.IOFolder.getSettingsFolder()
+        // let settings_tab_settings = await io.IOJson.loadJsonFromFile(
+        //     folder,
+        //     'settings_tab.json'
+        // )
+        // setSdUrlHtml(settings_tab_settings['sd_url'])
+        // await changeSdUrl(settings_tab_settings['sd_url'])
     } catch (e) {
         console.warn(e)
     }

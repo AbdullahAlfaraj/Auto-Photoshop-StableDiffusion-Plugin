@@ -39,6 +39,8 @@ interface AStoreData {
     doc_uuid: string
     current_session_id: number
     last_seed: string
+    current_workflow_id: string
+    comfy_session_id: string
 }
 
 export const store = new AStore<AStoreData>({
@@ -68,4 +70,6 @@ export const store = new AStore<AStoreData>({
     doc_uuid: '',
     current_session_id: 0,
     last_seed: '-1',
+    current_workflow_id: '0',
+    comfy_session_id: ''
 })

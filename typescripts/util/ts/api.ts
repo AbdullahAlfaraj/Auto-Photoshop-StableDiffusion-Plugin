@@ -1,5 +1,6 @@
 import { storage } from 'uxp'
 import settings_tab from '../../settings/settings'
+import { store as session_store } from '../../session/session_store'
 
 declare let g_sd_url: string
 export async function requestGet(url: string) {
@@ -9,10 +10,10 @@ export async function requestGet(url: string) {
     try {
         const headers = new Headers()
         headers.append('x-access-token', settings_tab.store.data.muses_token)
-        if (settings_tab.store.data.inner) {
-            headers.append('email', settings_tab.store.data.email)
-            headers.append('token', settings_tab.store.data.inner_token)
-        }
+        headers.append('email', settings_tab.store.data.email)
+        headers.append('token', settings_tab.store.data.inner_token)
+        headers.append('ps-req-id', session_store.data.comfy_session_id)
+        headers.append('ps-config-id', session_store.data.current_workflow_id)
         let request = await fetch(full_url, {
             headers: headers,
         })
@@ -58,6 +59,8 @@ export async function requestPost(url: string, payload: any) {
                 'x-access-token': settings_tab.store.data.muses_token,
                 'token': settings_tab.store.data.inner_token,
                 'email': settings_tab.store.data.email,
+                'ps-req-id': session_store.data.comfy_session_id,
+                'ps-config-id': session_store.data.current_workflow_id
             },
             body: JSON.stringify(payload),
         })
@@ -79,10 +82,10 @@ export async function requestFormDataPost(url: string, payload: any) {
         var myHeaders = new Headers()
         myHeaders.append('Cookie', 'PHPSESSID=n70fa2vmvm6tfmktf4jmstmd1i')
         myHeaders.append('x-access-token', settings_tab.store.data.muses_token)
-        if (settings_tab.store.data.inner) {
-            myHeaders.append('email', settings_tab.store.data.email)
-            myHeaders.append('token', settings_tab.store.data.inner_token)
-        }
+        myHeaders.append('email', settings_tab.store.data.email)
+        myHeaders.append('token', settings_tab.store.data.inner_token)
+        myHeaders.append('ps-req-id', session_store.data.comfy_session_id)
+        myHeaders.append('ps-config-id', session_store.data.current_workflow_id)
         var formdata = new FormData()
 
         for (const [key, value] of Object.entries(payload)) {
@@ -135,6 +138,8 @@ export async function postArrayBuffer(url: string, data: Uint8Array) {
             'x-access-token': settings_tab.store.data.muses_token,
             'token': settings_tab.store.data.inner_token,
             'email': settings_tab.store.data.email,
+            'ps-req-id': session_store.data.comfy_session_id,
+            'ps-config-id': session_store.data.current_workflow_id,
         },
     })
 

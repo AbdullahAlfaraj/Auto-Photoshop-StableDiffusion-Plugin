@@ -85,6 +85,7 @@ interface AStoreData {
     use_smart_object: boolean
     selected_backend: 'Automatic1111' | 'ComfyUI'
     comfy_url: string
+    workflow_url: string
     username: string
     password: string
     muses_token: string
@@ -93,8 +94,9 @@ interface AStoreData {
     inner: boolean
 }
 //打包时修改
-const inner = true;
-const muses_url = inner ? 'https://muses.magictavern.com/api/v1/inner/comfy' : 'https://muses.magictavern.com/api/v1/comfy';
+const inner = false;
+const muses_url = inner ? 'https://muses-test.magictavern.com/api/v1/inner/comfy' : 'https://muses-test.magictavern.com/api/v1/comfy';
+const workflow_url = inner ? 'https://muses-test.magictavern.com/api/v1/inner/comfy/getPsConfig' : 'https://muses-test.magictavern.com/api/v1/comfy/getPsConfig';
 export const store = new AStore<AStoreData>({
     scale_interpolation_method: interpolationMethods.bilinear,
     should_log_to_file:
@@ -113,8 +115,8 @@ export const store = new AStore<AStoreData>({
     // selected_backend: 'Automatic1111' as 'Automatic1111' | 'ComfyUI',
     selected_backend: (storage.localStorage.getItem('selected_backend') ||
         'ComfyUI') as 'Automatic1111' | 'ComfyUI',
-    comfy_url:
-        inner ? (storage.localStorage.getItem('comfy_url_new') || muses_url) : muses_url,
+    comfy_url: muses_url,
+    workflow_url: workflow_url,
     username: storage.localStorage.getItem('username') || '',
     password: storage.localStorage.getItem('password') || '',
     muses_token: storage.localStorage.getItem('muses_token'),
@@ -209,22 +211,23 @@ export class Settings extends React.Component<{}> {
             <div style={{ width: '100%' }}>
                 <sp-label>ComfyUI Url:</sp-label>
                 <SpTextfield
+                    style={{ width: '100%' }}
                     type="text"
                     placeholder={muses_url}
                     // value={config.default}
                     value={store.data.comfy_url}
-                    disabled={inner ? void 0 : true} //外包专供
+                    disabled={true} //外包专供
                     onChange={(event: any) => {
                         // store.data.search_query = event.target.value
 
                         let url = event.target.value.trim() // remove leading and trailing white spaces
                         url = url.replace(/[/\\]$/, '')
-                        store.data.comfy_url = url || muses_url
+                        // store.data.comfy_url = url || muses_url
                         comfyapi.comfy_api.setUrl(store.data.comfy_url)
-                        storage.localStorage.setItem(
-                            'comfy_url_new',
-                            store.data.comfy_url
-                        )
+                        // storage.localStorage.setItem(
+                        //     'comfy_url_new',
+                        //     store.data.comfy_url
+                        // )
                     }}
                 ></SpTextfield>
 
@@ -261,7 +264,7 @@ export class Settings extends React.Component<{}> {
                             try {
                                 storage.localStorage.setItem('username', store.data.username);
                                 storage.localStorage.setItem('password', store.data.password);
-                                const response = await fetch(`https://muses.magictavern.com/api/auth/user`, {
+                                const response = await fetch(`https://muses-test.magictavern.com/api/auth/user`, {
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/json',
@@ -318,6 +321,7 @@ export class Settings extends React.Component<{}> {
                         onChange={(event: any) => {
                             store.data.muses_token = '';
                             storage.localStorage.setItem('muses_token', '');
+                            storage.localStorage.setItem('email', event.target.value.trim());
                             store.data.email = event.target.value.trim();
                         }}
                     ></SpTextfield>

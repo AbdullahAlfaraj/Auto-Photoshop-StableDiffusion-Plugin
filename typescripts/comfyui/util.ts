@@ -9,6 +9,7 @@ import comfyapi from './comfyapi'
 import { base64UrlToBase64 } from '../util/ts/general'
 import { app } from 'photoshop'
 import settings_tab from '../settings/settings'
+import { store as session_store } from '../session/session_store'
 export enum InputTypeEnum {
     NumberField = 'NumberField',
     TextField = 'TextField',
@@ -83,6 +84,7 @@ export const store = new AStore({
     nodes_label: {} as Record<string, string>,
 
     workflows2: workflows2 as Record<string, any>,
+    workflows2_id: {} as Record<string, any>,
     user_custom_workflow: {} as Record<string, any>,
     progress_value: 0,
     is_random_seed: {} as Record<string, boolean>,
@@ -95,34 +97,48 @@ export const store = new AStore({
     lastCall: 0 as number,
     // sync_from_canvas: {} as Record<string, boolean>,
     loadImage_loading_method: {} as Record<string, ImageLoadingMethod>,
-    muses_token: storage.localStorage.getItem('muses_token') as string | null
+    muses_token: storage.localStorage.getItem('muses_token') as string | null,
+    session_id: '' as string
 })
 
 export async function fetchData() {
     try {
-        if (settings_tab.store.data.muses_token) {
-            const res = await fetch('https://muses.magictavern.com/api/v1/comfy/getWorkflow',{
-                headers: {
-                    'x-access-token': settings_tab.store.data.muses_token
-                }
-            });
-            const resj = await res.json();
-            console.log('Fetched data:', resj);
-            if (resj.code) {
-                return
+        let url = settings_tab.store.data.comfy_url
+        if (settings_tab.store.data.muses_token || settings_tab.store.data.email) {
+            url = settings_tab.store.data.workflow_url
+        } else {
+            console.error('请输入邮箱或token')
+            return;
+        }
+        const res = await fetch(url,{
+            headers: {
+                'x-access-token': settings_tab.store.data.muses_token,
+                'email': settings_tab.store.data.email,
+                'token': settings_tab.store.data.inner_token,
+                'ps-req-id': session_store.data.comfy_session_id,
+                'ps-config-id': session_store.data.current_workflow_id,
             }
-            for (const item of resj.data) {
-                try {
-                    const response = await fetch(item.url);
-                    const workflowData = await response.json();
-                    store.updateProperty('workflows2', { 
-                        ...store.data.workflows2, 
-                        [item.name]: workflowData 
-                    });
-                    console.log(`成功加载工作流: ${item.name}`);
-                } catch (error) {
-                    console.error(`加载工作流 ${item.name} 时出错:`, error);
-                }
+        });
+        const resj = await res.json();
+        console.log('Fetched data:', resj);
+        if (resj.code) {
+            return
+        }
+        for (const item of resj.data) {
+            try {
+                const response = await fetch(item.url);
+                const workflowData = await response.json();
+                store.updateProperty('workflows2', { 
+                    ...store.data.workflows2, 
+                    [item.name]: workflowData 
+                });
+                store.updateProperty('workflows2_id', { 
+                    ...store.data.workflows2_id, 
+                    [item.name]: item.id 
+                });
+                console.log(`成功加载工作流: ${item.name}`);
+            } catch (error) {
+                console.error(`加载工作流 ${item.name} 时出错:`, error);
             }
         }
 
@@ -365,7 +381,7 @@ export async function mapComfyOutputToStoreOutput(
                             return url
                         }
                     } catch (e) {
-                        console.error(output, e)
+                        console.warn(output, e)
                         return ''
                     }
                 }
@@ -452,10 +468,10 @@ async function uploadImagePost(
 
         const myHeaders = new Headers()
         myHeaders.append('x-access-token', settings_tab.store.data.muses_token)
-        if (settings_tab.store.data.inner) {
-            myHeaders.append('email', settings_tab.store.data.email)
-            myHeaders.append('token', settings_tab.store.data.inner_token)
-        }
+        myHeaders.append('email', settings_tab.store.data.email)
+        myHeaders.append('token', settings_tab.store.data.inner_token)
+        myHeaders.append('ps-req-id', session_store.data.comfy_session_id)
+        myHeaders.append('ps-config-id', session_store.data.current_workflow_id)
         formData.append('image', buffer, file_name)
         formData.append('type', type)
         formData.append('subfolder', subfolder)
