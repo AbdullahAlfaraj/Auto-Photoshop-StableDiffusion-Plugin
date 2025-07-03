@@ -94,7 +94,7 @@ interface AStoreData {
     inner: boolean
 }
 //打包时修改
-const inner = false;
+const inner = true;
 const muses_url = inner ? 'https://muses-test.magictavern.com/api/v1/inner/comfy' : 'https://muses-test.magictavern.com/api/v1/comfy';
 const workflow_url = inner ? 'https://muses-test.magictavern.com/api/v1/inner/comfy/getPsConfig' : 'https://muses-test.magictavern.com/api/v1/comfy/getPsConfig';
 export const store = new AStore<AStoreData>({

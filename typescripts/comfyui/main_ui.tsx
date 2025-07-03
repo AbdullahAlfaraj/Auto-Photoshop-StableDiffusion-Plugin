@@ -1,12 +1,3 @@
-import txt2img from './txt2img_workflow.json'
-import txt2img_api from './txt2img_api.json'
-
-import img2img from './img2img_workflow.json'
-import img2img_api from './img2img_api.json'
-
-import inpaint from './inpaint_workflow.json'
-import inpaint_api from './inpaint_api.json'
-
 import vae_settings from '../settings/vae'
 import sd_tab_util from '../sd_tab/util'
 import comfyui_util from './util'
@@ -502,66 +493,66 @@ async function generateComfyMode(
     }
     return { image_base64_list, image_url_list }
 }
-async function generateComfyTxt2Img(
-    plugin_settings: any
-): Promise<{ image_base64_list: string[]; image_url_list: string[] }> {
-    return generateComfyMode(
-        txt2img.nodes,
-        txt2img_api,
-        plugin_settings,
-        txt2img_map
-    )
-}
-async function generateComfyImg2Img(
-    plugin_settings: any
-): Promise<{ image_base64_list: string[]; image_url_list: string[] }> {
-    return generateComfyMode(
-        img2img.nodes,
-        img2img_api,
-        plugin_settings,
-        img2img_map
-    )
-}
-async function generateComfyInpaint(
-    plugin_settings: any
-): Promise<{ image_base64_list: string[]; image_url_list: string[] }> {
-    if ('inpainting_fill' in plugin_settings) {
-        const index = plugin_settings['inpainting_fill']
-        const content_mask_option = [
-            'fill',
-            'original',
-            'latent_noise',
-            'latent_nothing',
-        ]
-        plugin_settings['comfy_content_mask'] = content_mask_option[index]
+// async function generateComfyTxt2Img(
+//     plugin_settings: any
+// ): Promise<{ image_base64_list: string[]; image_url_list: string[] }> {
+//     return generateComfyMode(
+//         txt2img.nodes,
+//         txt2img_api,
+//         plugin_settings,
+//         txt2img_map
+//     )
+// }
+// async function generateComfyImg2Img(
+//     plugin_settings: any
+// ): Promise<{ image_base64_list: string[]; image_url_list: string[] }> {
+//     return generateComfyMode(
+//         img2img.nodes,
+//         img2img_api,
+//         plugin_settings,
+//         img2img_map
+//     )
+// }
+// async function generateComfyInpaint(
+//     plugin_settings: any
+// ): Promise<{ image_base64_list: string[]; image_url_list: string[] }> {
+//     if ('inpainting_fill' in plugin_settings) {
+//         const index = plugin_settings['inpainting_fill']
+//         const content_mask_option = [
+//             'fill',
+//             'original',
+//             'latent_noise',
+//             'latent_nothing',
+//         ]
+//         plugin_settings['comfy_content_mask'] = content_mask_option[index]
 
-        // const content_mask = [
-        //     ['fill', ''],
-        //     ['original', 'content_mask_original_output'],
-        //     ['latent_noise', 'content_mask_latent_noise_output'],
-        //     ['latent_nothing', 'content_mask_latent_nothing_output'],
-        // ]
+//         // const content_mask = [
+//         //     ['fill', ''],
+//         //     ['original', 'content_mask_original_output'],
+//         //     ['latent_noise', 'content_mask_latent_noise_output'],
+//         //     ['latent_nothing', 'content_mask_latent_nothing_output'],
+//         // ]
 
-        // const comfy_node_name_id = content_mask[index][1]
-        // const content_mask_node = getNodeByNameId(
-        //     inpaint.nodes,
-        //     comfy_node_name_id
-        // )
+//         // const comfy_node_name_id = content_mask[index][1]
+//         // const content_mask_node = getNodeByNameId(
+//         //     inpaint.nodes,
+//         //     comfy_node_name_id
+//         // )
 
-        // if (index > 0 && index <= 3 && content_mask_node) {
-        //     plugin_settings['comfy_content_mask'] = [
-        //         content_mask_node.id.toString(),
-        //         0,
-        //     ]
-        // }
-    }
-    return generateComfyMode(
-        inpaint.nodes,
-        inpaint_api,
-        plugin_settings,
-        inpaint_map
-    )
-}
+//         // if (index > 0 && index <= 3 && content_mask_node) {
+//         //     plugin_settings['comfy_content_mask'] = [
+//         //         content_mask_node.id.toString(),
+//         //         0,
+//         //     ]
+//         // }
+//     }
+//     return generateComfyMode(
+//         inpaint.nodes,
+//         inpaint_api,
+//         plugin_settings,
+//         inpaint_map
+//     )
+// }
 
 export default {
     parseMetadata,
@@ -574,13 +565,4 @@ export default {
     getPromptNodeByNameId,
     setInputValue,
     addMissingSettings,
-    generateComfyTxt2Img,
-    generateComfyImg2Img,
-    generateComfyInpaint,
-    txt2img,
-    txt2img_api,
-    img2img,
-    img2img_api,
-    inpaint,
-    inpaint_api,
 }

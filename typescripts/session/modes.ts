@@ -321,13 +321,13 @@ export class Txt2ImgMode extends Mode {
                 )
             } else if (settings_tab.store.data.selected_backend === 'ComfyUI') {
                 //request Txt2Img from comfyui
-                settings = await mapPluginSettingsToControlNet(settings)
-                const { image_base64_list, image_url_list } =
-                    await comfyui_main_ui.generateComfyTxt2Img(settings)
-                output_images = image_base64_list
-                if (output_images) {
-                    saveOutputImagesToDriveComfy(output_images, settings)
-                }
+                // settings = await mapPluginSettingsToControlNet(settings)
+                // const { image_base64_list, image_url_list } =
+                //     await comfyui_main_ui.generateComfyTxt2Img(settings)
+                // output_images = image_base64_list
+                // if (output_images) {
+                //     saveOutputImagesToDriveComfy(output_images, settings)
+                // }
             }
         } catch (e) {
             console.warn(e)
@@ -507,24 +507,24 @@ export class Img2ImgMode extends Mode {
                     settings
                 )
             } else if (settings_tab.store.data.selected_backend === 'ComfyUI') {
-                settings = await mapPluginSettingsToControlNet(settings)
-                if (settings?.mode === 'img2img') {
-                    const { image_base64_list, image_url_list } =
-                        await comfyui_main_ui.generateComfyImg2Img(settings)
-                    output_images = image_base64_list
-                } else if (settings?.mode === 'inpaint') {
-                    const { image_base64_list, image_url_list } =
-                        await comfyui_main_ui.generateComfyInpaint(settings)
-                    output_images = image_base64_list
-                } else if (settings?.mode === 'outpaint') {
-                    const { image_base64_list, image_url_list } =
-                        await comfyui_main_ui.generateComfyInpaint(settings)
-                    output_images = image_base64_list
-                }
+                // settings = await mapPluginSettingsToControlNet(settings)
+                // if (settings?.mode === 'img2img') {
+                //     const { image_base64_list, image_url_list } =
+                //         await comfyui_main_ui.generateComfyImg2Img(settings)
+                //     output_images = image_base64_list
+                // } else if (settings?.mode === 'inpaint') {
+                //     const { image_base64_list, image_url_list } =
+                //         await comfyui_main_ui.generateComfyInpaint(settings)
+                //     output_images = image_base64_list
+                // } else if (settings?.mode === 'outpaint') {
+                //     const { image_base64_list, image_url_list } =
+                //         await comfyui_main_ui.generateComfyInpaint(settings)
+                //     output_images = image_base64_list
+                // }
 
-                if (output_images) {
-                    saveOutputImagesToDriveComfy(output_images, settings)
-                }
+                // if (output_images) {
+                //     saveOutputImagesToDriveComfy(output_images, settings)
+                // }
             }
         } catch (e) {
             console.warn(e)
