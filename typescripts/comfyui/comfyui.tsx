@@ -1861,6 +1861,8 @@ class ComfyWorkflowComponent extends React.Component<{}, { value?: number }> {
                         onClick={async () => {
                             try {
                                 await util.fetchData();
+                                store.data.current_prompt2 = {}
+                                store.data.current_prompt2_output = {}
                                 store.data.object_info = await comfyapi.comfy_api.init(true)
                                 return
                                 // const entries = await workflowEntries()

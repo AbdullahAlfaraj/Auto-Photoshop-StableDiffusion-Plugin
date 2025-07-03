@@ -124,6 +124,7 @@ export async function fetchData() {
         if (resj.code) {
             return
         }
+        store.data.workflows2 = {}
         for (const item of resj.data) {
             try {
                 const response = await fetch(item.url);
@@ -147,8 +148,6 @@ export async function fetchData() {
     }
 }
 
-// 执行 fetchData 函数
-fetchData();
 interface ImageLoadingMethod {
     method: 'Manual' | 'Sync From Whole Canvas' | 'Sync From a Layer'
     data?: { layer_id?: number }
