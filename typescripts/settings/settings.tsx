@@ -95,8 +95,8 @@ interface AStoreData {
 }
 //打包时修改
 const inner = true;
-const muses_url = inner ? 'https://muses-test.magictavern.com/api/v1/inner/comfy' : 'https://muses-test.magictavern.com/api/v1/comfy';
-const workflow_url = inner ? 'https://muses-test.magictavern.com/api/v1/inner/comfy/getPsConfig' : 'https://muses-test.magictavern.com/api/v1/comfy/getPsConfig';
+const muses_url = inner ? 'https://muses-backend.magictavern.net/api/v1/inner/comfy' : 'https://muses.magictavern.com/api/v1/comfy';
+const workflow_url = inner ? 'https://muses-backend.magictavern.net/api/v1/inner/comfy/getPsConfig' : 'https://muses.magictavern.com/api/v1/comfy/getPsConfig';
 export const store = new AStore<AStoreData>({
     scale_interpolation_method: interpolationMethods.bilinear,
     should_log_to_file:
@@ -264,7 +264,7 @@ export class Settings extends React.Component<{}> {
                             try {
                                 storage.localStorage.setItem('username', store.data.username);
                                 storage.localStorage.setItem('password', store.data.password);
-                                const response = await fetch(`https://muses-test.magictavern.com/api/auth/user`, {
+                                const response = await fetch(`https://muses.magictavern.com/api/auth/user`, {
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/json',
